@@ -57,6 +57,10 @@ flyers_from = "https://magnesiumtanula.github.io"
 flyers_unit = "apple"   # たぬらサイトでの呼び名（🍏リンゴリラ = apple）
 # ライブ予定の形：tate（縦リスト）/ yoko（横スクロール）/ tanura（たぬら式）
 layout = "tate"
+# SOLD OUT を出す日（日付で書く）。カレンダーからは読まない情報なので、ここに書く。終わったら消す
+soldout = ["2026-12-12"]
+# SOLD OUT の横に添える一言（予約ボタンは消さない）
+soldout_note = "ご予約は受け付けています（キャンセル待ち・追加の可能性あり）"
 # リストに最初から出すのは「何か月先まで」。それより少ないときは近い順に list_min 件まで出す
 # 残りは「さらに見る」ボタンで開く
 list_months = 2

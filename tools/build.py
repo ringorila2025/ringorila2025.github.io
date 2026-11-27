@@ -352,9 +352,11 @@ def ev_html(ev, rv, later=False):
     flyer = ('<a class="ev-flyer js-zoom" href="%s" data-ev="%s"><img src="%s" alt="%s のフライヤー" loading="lazy"></a>'
              % (esc(ev['flyer']), esc(ev['id']), esc(ev['flyer']), esc(ev['title']))) if ev['flyer'] else ''
     btn = '<a class="rv-btn" href="#sec-reserve" data-rv="%s">予約する</a>' % esc(ev['id']) if rv else ''
+    sold = ('<p class="ev-sold"><b>SOLD OUT</b>%s</p>' % ('<span>%s</span>' % esc(ev['soldout_note']) if ev.get('soldout_note') else '')
+            ) if ev.get('soldout') else ''
     return ('<article class="ev%s"><div class="ev-date"><span class="ev-m">%d月</span><span class="ev-d">%d</span>'
-            '<span class="ev-w">%s</span></div><div class="ev-body"><h3>%s</h3>%s<ul class="ev-info">%s</ul>%s</div>%s</article>'
-            % (' later' if later else '', ev['m'], ev['d'], esc(ev['dow']), esc(ev['title']), venue, info, btn, flyer))
+            '<span class="ev-w">%s</span></div><div class="ev-body">%s<h3>%s</h3>%s<ul class="ev-info">%s</ul>%s</div>%s</article>'
+            % (' later' if later else '', ev['m'], ev['d'], esc(ev['dow']), sold, esc(ev['title']), venue, info, btn, flyer))
 
 
 def list_html(events, rv, today, live):
@@ -636,6 +638,12 @@ def build(preview=False, argv=(), mihon=False):
     photos = build_photos()
     events = live_events(load_ics(list(argv)), live.get('hide', []), now.strftime('%Y-%m-%d'))
     attach_flyers(events, live)
+    # SOLD OUT（settings.toml の [live] soldout に書いた日付の予定）
+    sold_days = set(live.get('soldout', []))
+    for e in events:
+        if e['date'] in sold_days:
+            e['soldout'] = True
+            e['soldout_note'] = live.get('soldout_note', '')
     rv = bool(live.get('reserve_dm'))
 
     font = look.get('font', 'noto')
