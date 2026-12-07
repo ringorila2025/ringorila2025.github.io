@@ -13,6 +13,8 @@ title = "リンゴリラのオフィシャルホームページ"
 # 検索エンジン用のキーワード（, で区切る）
 keywords = "リンゴリラ, ringorila, ヒサノヒロエ, ひらたろう, 松たぬら, サトウミノル, ニューウェーブ, newwave, nowave, テレグラフ, 西荻, あけぼの印, たぬとわ, 80s"
 url = "https://ringorila2025.github.io"
+# Google Search Console の確認タグの content の値（空なら出さない）
+google_verify = ""
 
 # ---- 色と字 ----
 [look]

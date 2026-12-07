@@ -635,6 +635,9 @@ def build(preview=False, argv=(), mihon=False):
 
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(os.path.join(ROOT, 'assets'), os.path.join(OUT, 'assets'))
+    for fn in os.listdir(ROOT):   # Google Search Console の持ち主確認ファイル（google〜.html）はそのまま置く
+        if re.fullmatch(r'google[0-9a-f]+\.html', fn):
+            shutil.copy(os.path.join(ROOT, fn), os.path.join(OUT, fn))
     photos = build_photos()
     events = live_events(load_ics(list(argv)), live.get('hide', []), now.strftime('%Y-%m-%d'))
     attach_flyers(events, live)
@@ -672,6 +675,8 @@ def build(preview=False, argv=(), mihon=False):
         'TITLE': esc(S.get('title') or S.get('name')), 'KEYWORDS': esc(S.get('keywords', '')),
         'NAME': esc(S.get('name')), 'NAME_EN': esc(S.get('name_en')), 'TAGLINE': esc(S.get('tagline')),
         'URL': esc(S.get('url', '').rstrip('/')),
+        # Google Search Console の持ち主確認（HTMLタグの content の値だけ）
+        'GVERIFY': ('<meta name="google-site-verification" content="%s">\n' % esc(S['google_verify'])) if S.get('google_verify') else '',
         'ABOUT': about_html(about),
         'QUOTES': quotes_html(quotes) if quotes else esc(S.get('tagline')),
         'BG': esc(look.get('background', '#ffffff')), 'INK': esc(look.get('text', '#111111')),
@@ -728,6 +733,15 @@ def build(preview=False, argv=(), mihon=False):
                 f.write(inline_assets(trial))
             print('見本：%s（%d KB）' % (path, os.path.getsize(path) // 1024))
     open(os.path.join(OUT, '.nojekyll'), 'w').close()
+    # 検索エンジン向け：robots.txt と sitemap.xml
+    base = S.get('url', '').rstrip('/')
+    if base:
+        with open(os.path.join(OUT, 'robots.txt'), 'w', encoding='utf-8', newline='\n') as f:
+            f.write('User-agent: *\nAllow: /\nDisallow: /preview.html\n\nSitemap: %s/sitemap.xml\n' % base)
+        with open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n') as f:
+            f.write('<?xml version="1.0" encoding="UTF-8"?>\n'
+                    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                    '<url><loc>%s/</loc><lastmod>%s</lastmod></url>\n</urlset>\n' % (base, now.strftime('%Y-%m-%d')))
     return len(events), len(photos)
 
 
