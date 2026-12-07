@@ -59,5 +59,6 @@ push のあと `gh run list -R ringorila2025/ringorila2025.github.io --limit 1` 
 ## そのほか
 
 - 設定は `settings.toml`、使い方の全部は `README.md`
+- `google3dc57d9a5172eb76.html`（いちばん上の階）は Google Search Console の持ち主確認ファイル。**消さない**（消すと確認が外れる）。sitemap.xml・robots.txt は build.py が毎回作る
 - Windowsでは `python` ではなく `py -3`
 - ファイルの改行は元のまま保つ（news.md / README は LF、build.py / template.html は CRLF）
