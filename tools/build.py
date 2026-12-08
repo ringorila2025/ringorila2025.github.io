@@ -141,8 +141,15 @@ def live_events(ics_text, hide, today):
         y, mo, d = map(int, date.split('-'))
         out.append({'id': date.replace('-', '') + (time or '').replace(':', ''), 'date': date, 'm': mo, 'd': d,
                     'dow': WEEK[dt.date(y, mo, d).weekday()], 'title': title, 'venue': venue, 'info': info, 'flyer': '',
-                    'map': re.sub(r'[（）()]', ' ', loc).strip() or venue})
-    out.sort(key=lambda x: x['id'])
+                    'map': re.sub(r'[（）()]', ' ', loc).strip() or venue,
+                    'sync': 'sync-src:' in desc})
+    # 同じ日・同じタイトルの予定が2件あるとき（カレンダーに古いコピーが残っているとき）は1件にする。sync-src: 付きを残す
+    keep = {}
+    for e in out:
+        k = (e['date'], e['title'])
+        if k not in keep or (e['sync'] and not keep[k]['sync']):
+            keep[k] = e
+    out = sorted(keep.values(), key=lambda x: x['id'])
     return out
 
 
